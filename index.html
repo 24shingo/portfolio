@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUKUDA SHINGO — Portfolio</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+JP:wght@300;400;500&display=swap');
+  :root{--bg:#f0f0f0;--white:#ffffff;--black:#111111;--red:#9b1313;--gray:#e0e0e0;--gray2:#c8c8c8;--mid:#666666;--pixel:'Press Start 2P',monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--black);font-family:'Noto Sans JP',sans-serif;min-height:100vh}
+
+  /* ===== PASSWORD ===== */
+  #pwScreen{position:fixed;inset:0;background:var(--black);z-index:1000;display:flex;align-items:center;justify-content:center}
+  .pw-window{background:var(--bg);border:3px solid var(--black);width:420px;max-width:90vw;box-shadow:6px 6px 0 var(--red);animation:bootUp 0.4s steps(1) both}
+  @keyframes bootUp{0%{opacity:0;transform:scale(0.95)}50%{opacity:1;transform:scale(1.01)}100%{opacity:1;transform:scale(1)}}
+  .pw-titlebar{background:var(--red);padding:8px 14px;display:flex;align-items:center;justify-content:space-between}
+  .pw-titlebar span{font-family:var(--pixel);font-size:.55rem;color:#fff;letter-spacing:.05em}
+  .pw-dots{display:flex;gap:5px}.pw-dot{width:8px;height:8px;background:rgba(255,255,255,.4)}.pw-dot:first-child{background:rgba(255,255,255,.9)}
+  .pw-body{padding:32px 28px 28px}
+  .pw-label{font-family:var(--pixel);font-size:.5rem;letter-spacing:.1em;color:var(--mid);margin-bottom:20px;line-height:1.8}
+  .pw-title{font-family:var(--pixel);font-size:.75rem;color:var(--black);margin-bottom:6px;letter-spacing:.04em}
+  .pw-sub{font-family:var(--pixel);font-size:.45rem;color:var(--red);margin-bottom:28px;letter-spacing:.08em}
+  .pw-input-wrap{display:flex;margin-bottom:10px}
+  .pw-input{flex:1;background:var(--white);border:2px solid var(--black);border-right:none;color:var(--black);font-family:var(--pixel);font-size:.6rem;padding:12px 14px;outline:none;letter-spacing:.1em}
+  .pw-input:focus{border-color:var(--red)}
+  .pw-btn{background:var(--black);border:2px solid var(--black);color:#fff;font-family:var(--pixel);font-size:.5rem;padding:12px 16px;cursor:pointer;letter-spacing:.08em;white-space:nowrap}
+  .pw-btn:hover{background:var(--red);border-color:var(--red)}
+  .pw-error{font-family:var(--pixel);font-size:.45rem;color:var(--red);letter-spacing:.08em;min-height:16px}
+  .blink{animation:blink 1s steps(1) infinite}@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+  /* ===== SITE ===== */
+  #site{display:none}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--black);padding:0 48px;height:52px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--red)}
+  .nav-logo{font-family:var(--pixel);font-size:.6rem;color:#fff;letter-spacing:.06em}.nav-logo span{color:var(--red)}
+  .nav-links{display:flex;align-items:center;gap:28px;list-style:none}
+  .nav-links a{font-family:var(--pixel);font-size:.42rem;color:var(--gray2);text-decoration:none;letter-spacing:.1em;cursor:pointer;transition:color .15s}
+  .nav-links a:hover,.nav-links a.active{color:var(--red)}
+
+  /* HERO */
+  .hero{padding-top:52px;min-height:100vh;display:grid;grid-template-columns:38% 62%}
+  .hero-left{background:var(--gray);padding:80px 48px;display:flex;flex-direction:column;justify-content:center;border-right:3px solid var(--black);position:relative}
+  .hero-left::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.04) 1px,transparent 1px);background-size:8px 8px;pointer-events:none}
+  .hero-title{font-family:var(--pixel);font-size:clamp(1.4rem,3.5vw,2.2rem);line-height:1.4;color:var(--black);position:relative;z-index:1}
+  .hero-title .red{color:var(--red)}
+  .hero-right{background:var(--white);padding:80px 64px 80px 72px;display:flex;flex-direction:column;justify-content:center;position:relative}
+  .hero-name{font-family:var(--pixel);font-size:clamp(1rem,2vw,1.4rem);color:var(--black);margin-bottom:28px;letter-spacing:.06em;line-height:1.6}
+  .hero-categories{display:flex;flex-direction:column;gap:12px}
+  .hero-cat{display:flex;align-items:center;gap:14px;cursor:pointer;text-decoration:none}
+  .hero-cat-arrow{font-family:var(--pixel);font-size:.55rem;color:var(--red);transition:transform .15s steps(1)}
+  .hero-cat:hover .hero-cat-arrow{transform:translateX(6px)}
+  .hero-cat-name{font-family:var(--pixel);font-size:clamp(.55rem,1.2vw,.75rem);color:var(--black);letter-spacing:.08em;transition:color .15s}
+  .hero-cat:hover .hero-cat-name{color:var(--red)}
+  .hero-scroll{position:absolute;bottom:32px;right:48px;font-family:var(--pixel);font-size:.35rem;color:var(--gray2);letter-spacing:.12em;writing-mode:vertical-rl;display:flex;align-items:center;gap:8px}
+  .hero-scroll::before{content:'';width:1px;height:40px;background:var(--gray2);animation:scrollLine 1.5s ease infinite}
+  @keyframes scrollLine{0%,100%{transform:scaleY(1)}50%{transform:scaleY(0.3)}}
+
+  /* STRIP */
+  .about-strip{background:var(--red);padding:20px 48px;display:flex;align-items:center;gap:40px;overflow:hidden;flex-wrap:wrap}
+  .about-strip-text{font-family:var(--pixel);font-size:.42rem;color:#fff;letter-spacing:.12em;white-space:nowrap;opacity:.85}
+  .about-strip-sep{font-family:var(--pixel);font-size:.42rem;color:rgba(255,255,255,.4)}
+
+  /* ===== SECTION ===== */
+  .section{padding:64px 0;border-top:2px solid var(--black)}
+
+  .section-header{
+    display:flex;align-items:baseline;gap:20px;
+    margin-bottom:36px;padding:0 48px 20px;
+    border-bottom:1px solid var(--gray2);
+  }
+  .section-num{font-family:var(--pixel);font-size:.45rem;color:var(--red);letter-spacing:.12em}
+  .section-title-text{font-family:var(--pixel);font-size:clamp(.8rem,2vw,1.1rem);color:var(--black);letter-spacing:.06em}
+  .section-sub{font-family:var(--pixel);font-size:.4rem;color:var(--gray2);margin-left:auto;letter-spacing:.1em}
+  .section-tools{font-family:var(--pixel);font-size:.38rem;color:var(--red);letter-spacing:.1em;opacity:.7;margin-left:16px;white-space:nowrap}
+  .section-count{font-family:var(--pixel);font-size:.38rem;color:var(--gray2);letter-spacing:.1em;margin-left:16px;white-space:nowrap}
+
+  /* ===== HORIZONTAL SCROLL TRACK ===== */
+  .hscroll-wrap{
+    position:relative;
+    padding:0 48px 32px;
+  }
+
+  /* fade edges */
+  .hscroll-wrap::after{
+    content:'';
+    position:absolute;
+    top:0;right:0;bottom:32px;
+    width:80px;
+    background:linear-gradient(to right,transparent,var(--bg));
+    pointer-events:none;
+    z-index:2;
+  }
+
+  .hscroll-track{
+    display:flex;
+    gap:12px;
+    overflow-x:auto;
+    overflow-y:visible;
+    padding-bottom:16px;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+    cursor:grab;
+  }
+  .hscroll-track:active{cursor:grabbing}
+  .hscroll-track::-webkit-scrollbar{height:4px}
+  .hscroll-track::-webkit-scrollbar-track{background:var(--gray)}
+  .hscroll-track::-webkit-scrollbar-thumb{background:var(--black)}
+  .hscroll-track::-webkit-scrollbar-thumb:hover{background:var(--red)}
+
+  /* ===== WORK CARD ===== */
+  .work-card{
+    flex:0 0 260px;
+    background:var(--white);
+    border:2px solid var(--black);
+    overflow:hidden;
+    cursor:pointer;
+    transition:box-shadow .15s steps(1),transform .15s steps(1);
+    scroll-snap-align:start;
+  }
+  .work-card:hover{box-shadow:4px 4px 0 var(--red);transform:translateY(-2px)}
+
+  .work-thumb{
+    height:240px;
+    background:var(--white);
+    overflow:hidden;
+    border-bottom:2px solid var(--black);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .work-thumb img{
+    width:100%;height:100%;
+    object-fit:contain;
+    object-position:center center;
+    display:block;
+    transition:transform .3s;
+    background:var(--white);
+  }
+  .work-card:hover .work-thumb img{transform:scale(1.03)}
+
+  /* Logo cards */
+  .work-card.logo-card{flex:0 0 260px}
+  .work-card.logo-card .work-thumb{height:200px;background:var(--white)}
+  .work-card.logo-card .work-thumb img{object-fit:contain;padding:16px;background:var(--white)}
+
+  .work-info{padding:12px 16px}
+  .work-tag{font-family:var(--pixel);font-size:.35rem;color:var(--red);letter-spacing:.12em;margin-bottom:6px;display:block}
+  .work-title{font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:.82rem;color:var(--black);letter-spacing:.02em;line-height:1.5;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .work-desc-preview{font-family:'Noto Sans JP',sans-serif;font-size:.7rem;color:var(--mid);line-height:1.8;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* scroll arrows */
+  .scroll-arrows{
+    display:flex;align-items:center;gap:8px;
+    margin-top:16px;padding:0 48px;
+  }
+  .arr-btn{
+    width:36px;height:36px;
+    border:2px solid var(--black);
+    background:var(--white);
+    font-family:var(--pixel);font-size:.6rem;
+    color:var(--black);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .1s steps(1);
+  }
+  .arr-btn:hover{background:var(--black);color:var(--white)}
+  .arr-btn:active{background:var(--red);border-color:var(--red);color:#fff}
+  .arr-label{font-family:'Noto Sans JP',sans-serif;font-weight:400;font-size:.72rem;color:var(--gray2);letter-spacing:.08em}
+
+  /* SUBSECTION label */
+  .sub-section-label{
+    font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:.85rem;
+    color:var(--mid);letter-spacing:.14em;
+    padding:0 48px;margin-bottom:20px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .sub-section-label::after{content:'';flex:1;height:1px;background:var(--gray2)}
+
+  /* LP GRID */
+  .lp-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 48px;box-sizing:border-box}
+  .lp-card{background:var(--white);border:2px solid var(--black);overflow:hidden;cursor:pointer;transition:box-shadow .15s steps(1);min-width:0}
+  .lp-card:hover{box-shadow:4px 4px 0 var(--red)}
+  .lp-thumb{width:100%;aspect-ratio:4/3;overflow:hidden;border-bottom:2px solid var(--black);background:var(--white);display:flex;align-items:center;justify-content:center}
+  .lp-thumb img{width:100%;height:100%;object-fit:contain;object-position:center center;display:block;transition:transform .3s}
+  .lp-card:hover .lp-thumb img{transform:scale(1.03)}
+  .lp-info{padding:14px 18px}
+  .lp-tag{font-family:var(--pixel);font-size:.35rem;color:var(--red);letter-spacing:.12em;margin-bottom:6px;display:block}
+  .lp-title{font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:.85rem;color:var(--black);line-height:1.6;margin-bottom:8px}
+  .lp-desc{font-family:'Noto Sans JP',sans-serif;font-size:.75rem;color:var(--mid);line-height:1.9;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  @media(max-width:768px){.lp-grid{grid-template-columns:1fr;padding:0 20px}}
+
+  /* VJ CARD */
+  .vj-card{flex:0 0 360px;background:var(--white);border:2px solid var(--black);overflow:hidden;scroll-snap-align:start;display:flex;flex-direction:column}
+  .vj-thumb{position:relative;width:100%;aspect-ratio:16/9;border-bottom:2px solid var(--black);flex-shrink:0}
+  .vj-thumb iframe{position:absolute;top:0;left:0;width:100%;height:100%}
+  .vj-card .work-info{flex:1;padding:12px 16px}
+
+  /* COMING SOON */
+  .coming-soon{margin:0 48px;background:var(--white);border:2px solid var(--black);padding:50px 40px;text-align:center}
+  .coming-soon p{font-family:'Noto Sans JP',sans-serif;font-weight:400;font-size:.85rem;color:var(--gray2);letter-spacing:.08em;line-height:2.4}
+  .coming-soon p span{color:var(--red);font-weight:700}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.open{display:flex}
+  .modal-box{background:var(--white);border:3px solid var(--black);box-shadow:8px 8px 0 var(--red);max-width:860px;width:100%;max-height:90vh;overflow-y:auto;animation:modalIn .2s steps(2)}
+  @keyframes modalIn{from{transform:scale(0.95);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal-titlebar{background:var(--red);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+  .modal-titlebar span{font-family:var(--pixel);font-size:.5rem;color:#fff;letter-spacing:.06em}
+  .modal-close{font-family:var(--pixel);font-size:.5rem;color:#fff;background:none;border:none;cursor:pointer;padding:4px 8px}
+  .modal-close:hover{background:rgba(0,0,0,.3)}
+  .modal-inner{display:grid;grid-template-columns:1fr 1fr}
+  .modal-img-wrap{border-right:2px solid var(--black);overflow:hidden;background:var(--white);display:flex;align-items:center;justify-content:center;min-height:360px}
+  .modal-img{width:100%;height:100%;object-fit:contain;object-position:center center;display:block;background:var(--white)}
+  .modal-img.logo{object-position:center center;object-fit:contain;padding:24px;background:var(--white)}
+  .modal-content{padding:32px 28px;display:flex;flex-direction:column;justify-content:center}
+  .modal-tag-label{font-family:var(--pixel);font-size:.42rem;color:var(--red);letter-spacing:.12em;margin-bottom:12px;display:block}
+  .modal-title{font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:1rem;color:var(--black);line-height:1.7;margin-bottom:20px;letter-spacing:.02em}
+  .modal-desc{font-family:'Noto Sans JP',sans-serif;font-weight:400;font-size:.82rem;color:var(--mid);line-height:2}
+
+  /* FOOTER */
+  footer{background:var(--black);border-top:2px solid var(--red);padding:40px 48px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-top:2px}
+  .footer-name{font-family:var(--pixel);font-size:.6rem;color:#fff;letter-spacing:.06em}.footer-name span{color:var(--red)}
+  .footer-copy{font-family:var(--pixel);font-size:.38rem;color:#555;letter-spacing:.1em}
+
+  @media(max-width:768px){
+    .hero{grid-template-columns:1fr}
+    .hero-left{padding:60px 24px 40px;border-right:none;border-bottom:3px solid var(--black)}
+    .hero-right{padding:40px 24px 60px}
+    nav{padding:0 20px}.nav-links{gap:14px}
+    .section-header{padding:0 20px 16px}
+    .hscroll-wrap{padding:0 20px 24px}
+    .scroll-arrows{padding:0 20px}
+    .sub-section-label{padding:0 20px}
+    .coming-soon{margin:0 20px}
+    footer{padding:32px 20px}
+    .about-strip{padding:16px 20px;gap:16px}
+    .work-card{flex:0 0 180px}
+    .work-card.logo-card{flex:0 0 200px}
+    .modal-inner{grid-template-columns:1fr}
+    .modal-img-wrap{border-right:none;border-bottom:2px solid var(--black)}
+  }
+</style>
+</head>
+<body>
+
+<!-- PASSWORD -->
+<div id="pwScreen">
+  <div class="pw-window">
+    <div class="pw-titlebar">
+      <span>ACCESS_REQUIRED.exe</span>
+      <div class="pw-dots"><div class="pw-dot"></div><div class="pw-dot"></div><div class="pw-dot"></div></div>
+    </div>
+    <div class="pw-body">
+      <div class="pw-label">// PRIVATE PORTFOLIO<br>// AUTHORIZED ACCESS ONLY</div>
+      <div class="pw-title">FUKUDA SHINGO<span class="blink">_</span></div>
+      <div class="pw-sub">GRAPHIC DESIGN PORTFOLIO</div>
+      <div class="pw-input-wrap">
+        <input class="pw-input" type="password" id="pwInput" placeholder="ENTER PASSWORD" onkeydown="if(event.key==='Enter')checkPw()">
+        <button class="pw-btn" onclick="checkPw()">ENTER ▶</button>
+      </div>
+      <div class="pw-error" id="pwError"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SITE -->
+<div id="site">
+  <nav>
+    <div class="nav-logo">FUKUDA <span>SHINGO</span></div>
+    <ul class="nav-links">
+      <li><a onclick="scrollToId('graphic')">GRAPHIC</a></li>
+      <li><a onclick="scrollToId('lp')">LP</a></li>
+      <li><a onclick="scrollToId('goods')">GOODS</a></li>
+      <li><a onclick="scrollToId('video')">EDIT VIDEOS</a></li>
+      <li><a onclick="scrollToId('compositing')">COMPOSITING</a></li>
+      <li><a onclick="scrollToId('styling')">STYLING</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-title">GRAPHIC<br>DESIGN<br><span class="red">Portfolio</span></div>
+    </div>
+    <div class="hero-right">
+      <canvas id="gameCanvas"></canvas>
+      <div class="hero-categories">
+        <a class="hero-cat" onclick="scrollToId('graphic')"><span class="hero-cat-arrow">▶</span><span class="hero-cat-name">GRAPHIC</span></a>
+        <a class="hero-cat" onclick="scrollToId('lp')"><span class="hero-cat-arrow">▶</span><span class="hero-cat-name">LP DESIGN</span></a>
+        <a class="hero-cat" onclick="scrollToId('goods')"><span class="hero-cat-arrow">▶</span><span class="hero-cat-name">GOODS DESIGN</span></a>
+        <a class="hero-cat" onclick="scrollToId('video')"><span class="hero-cat-arrow">▶</span><span class="hero-cat-name">EDIT VIDEOS</span></a>
+        <a class="hero-cat" onclick="scrollToId('compositing')"><span class="hero-cat-arrow">▶</span><span class="hero-cat-name">COMPOSITING</span></a>
+        <a class="hero-cat" onclick="scrollToId('styling')"><span class="hero-cat-arrow">▶</span><span class="hero-cat-name">STYLING</span></a>
+      </div>
+      <div class="hero-scroll">SCROLL</div>
+    </div>
+  </section>
+
+  <div class="about-strip">
+    <span class="about-strip-text">GRAPHIC DESIGNER</span>
+    <span class="about-strip-sep">//</span>
+    <span class="about-strip-text">IDOL GOODS · LP · BANNER · RETOUCHING · AI COMPOSITING · VJ VISUALS</span>
+    <span class="about-strip-sep">//</span>
+    <span class="about-strip-text">Adobe Ai · Ps · Ae · Midjourney · Firefly</span>
+  </div>
+
+  <!-- GRAPHIC -->
+  <section class="section" id="graphic">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title-text">GRAPHIC</h2>
+      <span class="section-sub">// FLYER · LOGO</span><span class="section-tools">Ai · Ps · Midjourney</span><span class="section-count">18 works</span>
+    </div>
+
+    <!-- FLYER -->
+    <div class="sub-section-label">Flyer / Slide</div>
+    <div class="hscroll-wrap">
+      <div class="hscroll-track" id="flyerTrack"></div>
+    </div>
+    <div class="scroll-arrows">
+      <button class="arr-btn" onclick="scrollTrack('flyerTrack',-1)">◀</button>
+      <button class="arr-btn" onclick="scrollTrack('flyerTrack',1)">▶</button>
+      <span class="arr-label">// DRAG OR CLICK TO SCROLL</span>
+    </div>
+
+    <!-- LOGO -->
+    <div class="sub-section-label" style="margin-top:52px">Logo</div>
+    <div class="hscroll-wrap">
+      <div class="hscroll-track" id="logoTrack"></div>
+    </div>
+    <div class="scroll-arrows">
+      <button class="arr-btn" onclick="scrollTrack('logoTrack',-1)">◀</button>
+      <button class="arr-btn" onclick="scrollTrack('logoTrack',1)">▶</button>
+      <span class="arr-label">// DRAG OR CLICK TO SCROLL</span>
+    </div>
+
+  </section>
+
+  <!-- LP -->
+  <section class="section" id="lp">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title-text">LP DESIGN</h2>
+      <span class="section-sub">// WEB · LANDING PAGE</span><span class="section-tools">Ai · Ps</span><span class="section-count">2 works</span>
+    </div>
+    <div class="lp-grid">
+      <div class="lp-card" onclick="openLpModal(0)">
+        <div class="lp-thumb"><img src="lp-29.png" alt="DUAL DORM IDOLS LP" loading="lazy"></div>
+        <div class="lp-info">
+          <span class="lp-tag">LP Design</span>
+          <div class="lp-title">DUAL DORM IDOLS | LP デザイン</div>
+          <div class="lp-desc">Brave group × LIVE PLANET の新規プロジェクト「DUAL DORM IDOLS」オーディション LP を制作。リアル（アイドル）×バーチャル（VTuber）の二面性が一目で伝わる世界観と、応募導線の分かりやすさを両立しました。</div>
+        </div>
+      </div>
+      <div class="lp-card" onclick="openLpModal(1)">
+        <div class="lp-thumb"><img src="lp-30.png" alt="Star Music project LP" loading="lazy"></div>
+        <div class="lp-info">
+          <span class="lp-tag">LP Design</span>
+          <div class="lp-title">Star Music project | LP デザイン</div>
+          <div class="lp-desc">作曲家・早川博隆さん × LIVE PLANET による新規プロジェクト「Star Music project」オーディション LP を制作。指定ブルーで清涼感を統一し、クリエイター情報と募集導線を整理したオーディション LP。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GOODS -->
+  <section class="section" id="goods">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title-text">GOODS DESIGN</h2>
+      <span class="section-sub">// ACRYLIC · BADGE · APPAREL</span><span class="section-tools">Ai · Ps · Midjourney</span><span class="section-count">6 works</span>
+    </div>
+    <div class="sub-section-label">Goods</div>
+    <div class="hscroll-wrap">
+      <div class="hscroll-track" id="goodsTrack"></div>
+    </div>
+    <div class="scroll-arrows">
+      <button class="arr-btn" onclick="scrollTrack('goodsTrack',-1)">◀</button>
+      <button class="arr-btn" onclick="scrollTrack('goodsTrack',1)">▶</button>
+      <span class="arr-label">// DRAG OR CLICK TO SCROLL</span>
+    </div>
+  </section>
+
+  <!-- VIDEO -->
+  <section class="section" id="video">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title-text">EDIT VIDEOS</h2>
+      <span class="section-sub">// VJ · MOTION</span><span class="section-tools">After Effects</span><span class="section-count">3 works</span>
+    </div>
+    <div class="sub-section-label">VJ Visuals</div>
+    <div class="hscroll-wrap">
+      <div class="hscroll-track" id="vjTrack">
+        <div class="vj-card">
+          <div class="vj-thumb">
+            <iframe src="https://www.youtube.com/embed/3hEOHt3SJmU" title="推し変キャンセル VJ" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="work-info">
+            <span class="work-tag">VJ</span>
+            <div class="work-title">Pretty Chuu｜推し変キャンセル VJ</div>
+            <div style="font-family:'Noto Sans JP',sans-serif;font-size:.72rem;color:var(--mid);line-height:1.9;margin-top:8px">自作した「推し変キャンセル」楽曲ロゴを起点に制作。推し活うちわの文脈を踏まえ、タイトル演出は"うちわを仰ぐ"動きを想起させる出現モーションに設計しました。楽曲はPOP基調ながら途中で空気が切り替わる展開があるため、全体のテンポに緩急を付け、歌詞にも登場するサイリウムのモチーフを取り入れてライブ映えするトーンにまとめています。</div>
+          </div>
+        </div>
+        <div class="vj-card">
+          <div class="vj-thumb">
+            <iframe src="https://www.youtube.com/embed/mFs7xzT67r0" title="sing☆sing" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="work-info">
+            <span class="work-tag">VJ</span>
+            <div class="work-title">Sweet Alley｜sing☆sing VJ</div>
+            <div style="font-family:'Noto Sans JP',sans-serif;font-size:.72rem;color:var(--mid);line-height:1.9;margin-top:8px">Sweet Alleyの楽曲の中でも、特にPOPさとスピード感が際立つアップテンポな楽曲のVJを担当。テキスト配色はメンバーカラーをベースに設計し、楽曲の明るさと高揚感が伝わるトーンにまとめました。歌詞の展開が早い楽曲のため、ライブ中でも観客が内容を追いやすいよう、文字の視認性と切り替えのテンポを意識して制作しています。</div>
+          </div>
+        </div>
+        <div class="vj-card">
+          <div class="vj-thumb">
+            <iframe src="https://www.youtube.com/embed/eBxQMP8diow" title="わからずや" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="work-info">
+            <span class="work-tag">VJ</span>
+            <div class="work-title">Sweet Alley｜わからずや VJ</div>
+            <div style="font-family:'Noto Sans JP',sans-serif;font-size:.72rem;color:var(--mid);line-height:1.9;margin-top:8px">Sweet Alleyの中でも、アイドルらしさより"かっこよさ"を前面に出した楽曲のVJを制作。タイトルの「わからずや」を単なる言葉として扱うのではなく、"理解されない""噛み合わない"といった感情として再解釈し、ジャミングやノイズ表現を用いて映像に落とし込みました。初のVJ制作だったため、他クリエイターやメンバーから意見を集めながら、楽曲の世界観と自身の表現をすり合わせてまとめています。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-arrows">
+      <button class="arr-btn" onclick="scrollTrack('vjTrack',-1)">◀</button>
+      <button class="arr-btn" onclick="scrollTrack('vjTrack',1)">▶</button>
+      <span class="arr-label">// DRAG OR CLICK TO SCROLL</span>
+    </div>
+  </section>
+
+  <!-- COMPOSITING -->
+  <section class="section" id="compositing">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title-text">COMPOSITING & RETOUCHING</h2>
+      <span class="section-sub">// AI · PHOTO · COMPOSITE</span><span class="section-tools">Ps · Midjourney</span><span class="section-count">6 works</span>
+    </div>
+    <div style="padding:0 48px 40px">
+      <p style="font-family:'Noto Sans JP',sans-serif;font-size:.85rem;color:var(--mid);line-height:2.2">AIを活用した合成・レタッチ制作も行っています。レタッチでは、各グループごとの希望トーンや修正方針を汲み取り、既存ビジュアルとの整合性を意識しながら仕上げています。<br>合成については、社内案件に加えて外部案件も担当。撮影時のディレクション、ポージング、ライティング設計まで含めて一貫して関わり、最終ビジュアルの完成度が高まるよう制作しています。</p>
+    </div>
+    <div class="sub-section-label">Works</div>
+    <div class="hscroll-wrap">
+      <div class="hscroll-track" id="compTrack"></div>
+    </div>
+    <div class="scroll-arrows">
+      <button class="arr-btn" onclick="scrollTrack('compTrack',-1)">◀</button>
+      <button class="arr-btn" onclick="scrollTrack('compTrack',1)">▶</button>
+      <span class="arr-label">// DRAG OR CLICK TO SCROLL</span>
+    </div>
+  </section>
+
+  <!-- STYLING -->
+  <section class="section" id="styling">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2 class="section-title-text">STYLING</h2>
+      <span class="section-sub">// FASHION · PHOTOGRAPHY</span><span class="section-tools">Camera · Ps</span><span class="section-count">6 works</span>
+    </div>
+    <div style="padding:0 48px 40px">
+      <p style="font-family:'Noto Sans JP',sans-serif;font-size:.85rem;color:var(--mid);line-height:2.2;max-width:calc(100% - 96px)">専門学校在学中、夜間のスタイリスト学科を昼間部と並行して受講。ファッションとカメラの関心を軸に、企画・スタイリング・撮影・画像編集まで一貫して行い、ビジュアル制作に必要な実践的な視点を学びました。スタイリング理論や服飾知識を体系的に学んだ経験は、現在のデザイン制作における構成力やビジュアル設計にもつながっています。</p>
+    </div>
+    <div class="sub-section-label">Works</div>
+    <div class="hscroll-wrap">
+      <div class="hscroll-track" id="stylingTrack"></div>
+    </div>
+    <div class="scroll-arrows">
+      <button class="arr-btn" onclick="scrollTrack('stylingTrack',-1)">◀</button>
+      <button class="arr-btn" onclick="scrollTrack('stylingTrack',1)">▶</button>
+      <span class="arr-label">// DRAG OR CLICK TO SCROLL</span>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-name">FUKUDA <span>SHINGO</span></div>
+    <div style="font-family:var(--pixel);font-size:.38rem;color:var(--gray2);letter-spacing:.08em">CONTACT : <a id="contactLink" style="color:var(--red);text-decoration:none" href="#"></a></div>
+    <div class="footer-copy">© 2026 FUKUDA SHINGO. ALL RIGHTS RESERVED.</div>
+  </footer>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-titlebar">
+      <span id="modalHeadTitle">—</span>
+      <button class="modal-close" onclick="closeModalBtn()">✕ CLOSE</button>
+    </div>
+    <div class="modal-inner">
+      <div class="modal-img-wrap"><img class="modal-img" id="modalImg" src="" alt=""></div>
+      <div class="modal-content">
+        <span class="modal-tag-label" id="modalTag"></span>
+        <div class="modal-title" id="modalTitle"></div>
+        <div class="modal-desc" id="modalDesc"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PASSWORD='shingo2469';
+
+const FLYERS=[
+  {file:'flyer-01.png',tag:'Flyer',title:'Sweet Alley これいさん\n生誕イベントフライヤーデザイン',desc:'ゲーム・POPの世界観を求められた生誕イベント告知フライヤー。ドットUIの情報量が増えるほど人物が埋もれるため、UIフレームは周辺配置＋透過で"主役（表情・衣装）を守る"設計に。タイトル→日付→会場/時間→券種の順で視線誘導し、SNSで瞬時に要点が読めるレイアウトにまとめました。'},
+  {file:'flyer-02.png',tag:'Flyer',title:'Sweet Alley 島田菜津美さん\n生誕イベントフライヤーデザイン',desc:'遊園地のような"楽しさ"をテーマにした生誕イベント告知フライヤー。島田さんの明るく元気なキャラクターが伝わるよう、メンバーカラーのオレンジを基調にサーカスモチーフで高揚感を演出。躍動感を出すために、風船や装飾が画面外へ飛び出すような配置と重なりで奥行きを作り、"飛び込んでくる元気さ"を表現しています。'},
+  {file:'flyer-03.png',tag:'Flyer',title:'HIGH SPIRITS 神田はなさん\n生誕イベントフライヤーデザイン',desc:'いちごをテーマにした生誕イベント告知フライヤー。神田さんのご実家がいちご農園である背景をもとに、いちごモチーフをふんだんに取り入れつつ、写真の魅力が引き立つ構図で制作。当時のHIGH SPIRITSのテーマである"天使"要素もデザインに落とし込み、メンバーカラーの赤をベースにチェック柄を重ねることで、ピクニックのような可愛らしい空気感を表現しています。'},
+  {file:'flyer-04.png',tag:'Flyer',title:'HIGH SPIRITS 聖奈あむさん\n生誕イベントフライヤーデザイン',desc:'外注イラストをベースに組み上げた生誕イベント告知フライヤー。イラストの世界観を崩さないことを最優先に、あむさんの"ドーリーで甘い強さ"が立つよう量産×ゴスのムードを強調。バッグイメージの強いピンクキルティング背景に負けないようロゴの視認性とコントラストを調整し、ウサ耳などの追加要素もAIを活用しながら既存のタッチに馴染む形で統一感を担保しています。'},
+  {file:'flyer-05.png',tag:'Flyer',title:'サクヤコノハナ 坂井真彩さん\n生誕イベントフライヤーデザイン',desc:'坂井真彩さんの「教員免許を持っている」という背景を起点に、文房具やノートをモチーフにした生誕イベント告知フライヤーを制作。フライヤー自体をノートに見立て、ピン・テープ・罫線などの要素で"書き込まれた"質感を構成。SNS上の好みをリサーチした上でY2K要素を取り入れ、可愛さと今っぽさを両立しています。'},
+  {file:'flyer-06.png',tag:'Flyer',title:'GigiL\n2nd one-man フライヤーデザイン',desc:'GigiLの2nd one-man告知フライヤー。移籍直後でグループの見せ方を再定義するタイミングだったため、従来の"可愛い"よりも"ロック"の強さを前面に出す方向へトーンを転換。過去のフライヤーやグッズの文脈を整理し、神々しさのある重厚な世界観に振り切りつつ、情報量は増やさず中心モチーフとタイポで成立するシンプルで洗練された構成にまとめています。'},
+  {file:'flyer-07.png',tag:'Flyer',title:'HIGH SPIRITS 椎名栞さん\n卒業公演 フライヤーデザイン',desc:'椎名栞さんの卒業公演告知フライヤー。星空のイメージと余白を活かした"空間のあるデザイン"というオーダーを起点に、抽象的なエモさを写真の魅力で成立させる構成に設計。装飾は散りばめてもうるさくならない密度に調整し、タイトル内に英字を混ぜてムードを演出。直筆サインや下部の流れの中にメンバーカラーを差し込み、幻想的な世界観の中でも椎名さんの想いが伝わるようまとめています。'},
+  {file:'flyer-08.png',tag:'Flyer',title:'カリスマめんざいふっ！ 小清水めいろさん\n卒業公演 フライヤーデザイン',desc:'小清水めいろさんの卒業公演告知フライヤー。野外の明るい写真を主役に据えつつ、フィルムモチーフの中に活動を年代表記の写真として並べ、これまでの軌跡を1枚で伝える構成にしました。メイン写真は人物下部が切れておりレイアウト難度が高い素材でしたが、本人の希望を優先しフィルムとタイトル周りのバランスを再設計して全体をまとめています。'},
+  {file:'flyer-09.png',tag:'Flyer',title:'I NEW MATES\nVViSiS デビュー対バンフライヤーデザイン',desc:'VViSiSのデビュー対バン告知フライヤー。既存グループAVAMの規定フォーマットを踏襲しつつ、グループ色が立つビジュアルにするというオーダーのもと、アーティスト写真とグループロゴからキービジュアルを組み上げました。フォーマット自体は崩さずに質感と装飾で差別化し、AI生成素材を散りばめながら他の系列グループよりもダークな世界観が伝わるトーンにまとめています。'},
+  {file:'flyer-10.png',tag:'Flyer',title:"Sweet Alley × My Dear Darlin'\n対バンフライヤーデザイン",desc:"自社アイドルSweet AlleyとMy Dear Darlin'さんとの対バン告知フライヤー。主催側から「マイディアさんのトーンを意識してまとめてほしい」という要望があり、当時のアー写やSNSの印象をリサーチした上でシンプルさの中にゴージャス感が残るビジュアル設計に寄せました。2組の写真が並んでもチグハグにならないようトーンと余白感を統一し、アー写のトリミングにもこだわって仕上げています。"},
+  {file:'flyer-11.png',tag:'Flyer',title:'アキシブ project\nオーディション募集フライヤー',desc:'アキシブ projectの新メンバーオーディション募集フライヤー。限られた情報量でもグループの規模感と派手さが伝わるよう、2枚のライブ写真を主役に構成しました。配色はグループで定番の"アキシブブルー"を基調に、フレームのグラデーションで強弱と奥行きを付与。中央には代表曲から引用したコピーを差し込み、憧れを持つ層に向けた"呼びかけ"として機能するようまとめています。'},
+  {file:'slide-22.png',tag:'Slide',title:'株式会社クリティカルヒット\n生放送イベント スライドデザイン',desc:'株式会社クリティカルヒットでのインターン時に、生放送で使用するスライドの一部を制作。キャラクターごとのステータス表を担当し、配信上での視認性を担保しながら、作品の武将らしい世界観が伝わるよう背景・フォント・装飾を設計しました。ステータス表のモチーフも実際の意匠から着想を得てIllustratorで制作し、情報整理と演出の両立を意識しています。'},
+];
+
+const LOGOS=[
+  {file:'logo-12.jpg',tag:'Logo',title:'IDOL × Vtuberプロジェクト\nDUAL DORM IDOLS ロゴ',desc:'IDOL×VTuberの二面性を持つ新規プロジェクト「DUAL DORM IDOLS」ロゴ。バーチャルとリアルの"二重構造"を可視化するというオーダーを起点に、文字そのものを二重化し線画として反転させる構成で「dual」感をロゴ内部に組み込みました。背景にワイヤーフレーム状の線画図形を重ねることで、2Dと3Dの間を行き来するデジタル感／拡張感を演出しています。'},
+  {file:'logo-13.jpg',tag:'Logo',title:'MeMeQ\nFAKE Me 楽曲ロゴ',desc:'MeMeQ「FAKE Me」楽曲ロゴ。グループロゴの存在感を残しつつ、"ガラスが割れる"演出を取り入れたいというオーダーをもとに制作。タイトルは鏡面メタル調で硬質に仕上げ、亀裂の走り方や反射表現で歌詞の中にある"嘘／分断／壊れる瞬間"を可視化しました。装飾が強い中でも読みやすさを損なわないよう、文字の立体量・コントラスト・縁の処理を調整しています。'},
+  {file:'logo-14.jpg',tag:'Logo',title:'Pretty Chuu\n推し変キャンセル 楽曲ロゴ',desc:'Pretty Chuu「推し変キャンセル」楽曲ロゴ。タイトルの"推し活"文脈が一目で伝わるよう、うちわモチーフをベースに設計。タイムライン上で瞬時に意味が伝わる"推し活アイコン"としての分かりやすさを優先しつつ、文字はファンが自作するうちわ文字のニュアンスを取り入れポップに仕上げています。'},
+  {file:'logo-15.jpg',tag:'Logo',title:'カリスマめんざいふっ！\nKari Vibe 主催イベント用ロゴ',desc:'カリスマめんざいふっ！主催イベント用ロゴ。アーティスト写真がアメコミ調のテイストだったことを踏まえ、吹き出し・稲妻・星などのコミック記号を取り入れて勢いのあるPOPさを演出。SNS告知から会場掲示まで縮小時でも判読できるイベントロゴとして汎用性を意識して制作しました。'},
+  {file:'logo-16.jpg',tag:'Logo',title:'アキシブ project\n夢千乱舞 主催イベント用ロゴ',desc:'アキシブ project主催イベント「夢千乱舞」ロゴ。漢字・四字熟語的な力強さをベースに和風テイストで設計しました。筆文字や盛り書きの"荒さ"を取り入れて勢いを出しつつ、ただの和風に寄りすぎないようピンクと金を軸にトーンを整え、アイドルイベントとしての華やかさと可愛さを両立しています。'},
+];
+
+const COMP=[
+  {file:'comp-31.png',tag:'Compositing',title:'カリスマめんざいふっ！\nグループアー写 合成デザイン',desc:''},
+  {file:'comp-32.png',tag:'Compositing',title:'カリスマめんざいふっ！\n個人アー写 合成デザイン',desc:''},
+  {file:'comp-33.png',tag:'Compositing',title:'カリスマめんざいふっ！\nメンバーカット 合成デザイン',desc:''},
+  {file:'comp-34.png',tag:'Compositing',title:'アルテミスの翼\nグループアー写 合成デザイン',desc:''},
+  {file:'comp-35.png',tag:'Compositing',title:'アルテミスの翼\n個人アー写 合成デザイン',desc:''},
+  {file:'comp-36.png',tag:'Compositing',title:'アルテミスの翼\nメンバーカット 合成デザイン',desc:''},
+];
+
+const STYLING=[
+  {file:'styling-23.png',tag:'Styling',title:'ヤンキースタイリング 01',desc:''},
+  {file:'styling-24.png',tag:'Styling',title:'ヤンキースタイリング 02',desc:''},
+  {file:'styling-25.png',tag:'Styling',title:'ストーリー人物スタイリング 01',desc:''},
+  {file:'styling-26.png',tag:'Styling',title:'ストーリー人物スタイリング 02',desc:''},
+  {file:'styling-27.png',tag:'Styling',title:'雑誌表紙スタイリング 01',desc:''},
+  {file:'styling-28.png',tag:'Styling',title:'雑誌表紙スタイリング 02',desc:''},
+];
+
+const GOODS=[
+  {file:'goods-17.png',tag:'Goods',title:'AISTEAL\nチェキ券 デザイン',desc:'AISTEALチェキ券デザイン。現場での運用を想定し、メンバーごとの識別性とシリーズとしての統一感を両立することを目的に制作しました。ベースはトランプカードをモチーフに共通フォーマット（外枠・菱形構図・装飾密度）を統一し、配色はメンバーカラーで展開。さらに、各メンバーの「好きなもの」をヒアリングし、モチーフをトランプ柄として抽象化・記号化することで、個性が出つつもグループ全体の明るい世界観が崩れないデザインにまとめています。'},
+  {file:'goods-18.png',tag:'Goods',title:'HIGH SPIRITS\n8th one-man Tシャツ デザイン',desc:'HIGH SPIRITS ZEPP DIVER CITY公演のワンマングッズTシャツデザイン。グループの"天使"コンセプトから「堕天」をテーマに据え、Zepp公演の舞台装飾や新衣装のムードと連動するトーンで制作しました。フロントは日常でも着やすい胸ワンポイントに抑え、バックは「8TH ONEMAN LIVE / ZEPP DIVER CITY」などの必要情報を主役に、ステージ装飾の要素を引用したフレームで記念性を強調。文字組はアンチグリッドであえて不均一に配置し、整いすぎない"荒さ"で堕天の世界観を表現しています。配色は暗めのトーンで統一しつつ、黒地でも埋もれないコントラストに調整しました。'},
+  {file:'goods-19.png',tag:'Goods',title:'HIGH SPIRITS\nアクリルスタンド デザイン',desc:'HIGH SPIRITS ZEPP DIVER CITY公演のワンマングッズ、アクリルスタンドデザイン。本作は"堕天"イメージ公開前の制作だったため、天使／天界をモチーフに、透明感と軽さを前面に設計しました。ベースはレース装飾のハートフレームを共通フォーマットとして統一し、メンバーカラーごとに配色を展開。立たせるチャーム部分は半透明で"透ける鏡"のような質感を想定し、ネームプレートもメンバー別に制作しています。背景は上部に電飾のような装飾を散らし、下部に雲のグラデーションを配置することで、全体に抜け感のある天界イメージを成立させました。'},
+  {file:'goods-20.png',tag:'Goods',title:'Sweet Alley\nアクリルスタンド デザイン',desc:'Sweet Alley幕張メッセワンマンライブのアクリルスタンドデザイン。新メンバー加入後の大規模会場ワンマンという節目を"シリーズとして揃う記念グッズ"に落とし込むため、メンバーカラーの識別性と統一感を最優先に設計しました。衣装にも取り入れられているチェック柄をキーモチーフとして採用し、トランプカード風のフレーム構成に置き換えることで、ポップさとコレクション性を両立。カラーごとに背景・装飾のトーンを揃えつつ、並べた時にリズムが出るよう装飾密度と余白を統一しています。立たせるスタンド部分は装飾を控えめにし、チャーム側に名前入りのカード要素を集約。カードが立ち上がることで人物と重なり、写真ではなく"グッズとしての立体感"が出るようにまとめました。'},
+  {file:'goods-21.png',tag:'Goods',title:'ja 惹句 ck\n戸田ころね生誕祭 アクスタデザイン',desc:'ja 恵句 ck 戸田ころねさん生誕祭アクリルスタンドデザイン。本人からの「ドールパッケージモチーフ＋渋谷背景＋Y2Kテイスト」というオーダーを起点に、"玩具の箱を開けた瞬間"の高揚感をグッズに落とし込みました。背景はAIを用いて渋谷の線画背景を制作し、パッケージの枠組みとして配置。ラベルシールやバーコード面をモチーフ化して装飾に組み込み、1/5の誕生日要素も"商品ラベル"のように強調することで、コンセプトが一目で伝わる設計にしています。二体立て用のスペース確保が難しい条件だったため、台座自体を"パッケージの屋根"として見立てて統合し、斜線ピンクの光線やプラスチック質感の演出でツヤ感を付与。モチーフの情報量は多いままでも散らからないよう、ピンクを基調にトーンを統一してまとめました。'},
+  {file:'goods-22.png',tag:'Goods',title:'サクヤコノハナ\n大阪城ワンマンライブ Tシャツデザイン',desc:'サクヤコノハナの大阪城野外音楽堂公演に向けたワンマングッズTシャツを制作。グループの持つPOPさを軸に、モチーフである梅を取り入れたタイポグラフィを設計しました。背面には大阪城ホールの要素を入れてほしいというオーダーがあり、城のシルエットをそのまま重く見せすぎないよう、グラデーションを用いて軽やかに配置。会場性を感じさせながらも、全体のポップなトーンを損なわないよう調整しています。グループらしい派手さを残しつつ、視認性と記念グッズとしての特別感が伝わるようにまとめました。'},
+];
+
+
+function renderTrack(trackId,works,isLogo){
+  const track=document.getElementById(trackId);
+  track.innerHTML='';
+  works.forEach(w=>{
+    const d=document.createElement('div');
+    d.className='work-card'+(isLogo?' logo-card':'');
+    d.onclick=()=>openModal(w,isLogo);
+    d.innerHTML=`<div class="work-thumb"><img src="${w.file}" alt="${w.title.replace(/\n/,' ')}" loading="lazy"></div><div class="work-info"><span class="work-tag">${w.tag}</span><div class="work-title">${w.title.replace(/\n/g,'<br>')}</div>${w.desc ? `<div class="work-desc-preview">${w.desc}</div>` : ''}</div>`;
+    track.appendChild(d);
+
+    // drag scroll
+    let isDown=false,startX,scrollLeft;
+    track.addEventListener('mousedown',e=>{isDown=true;track.style.cursor='grabbing';startX=e.pageX-track.offsetLeft;scrollLeft=track.scrollLeft;});
+    track.addEventListener('mouseleave',()=>{isDown=false;track.style.cursor='grab';});
+    track.addEventListener('mouseup',()=>{isDown=false;track.style.cursor='grab';});
+    track.addEventListener('mousemove',e=>{if(!isDown)return;e.preventDefault();const x=e.pageX-track.offsetLeft;const walk=(x-startX)*1.5;track.scrollLeft=scrollLeft-walk;});
+  });
+}
+
+function scrollTrack(trackId,dir){
+  const track=document.getElementById(trackId);
+  track.scrollBy({left:dir*240,behavior:'smooth'});
+}
+
+// ===== MODAL =====
+function openModal(w,isLogo){
+  document.getElementById('modalHeadTitle').textContent=w.title.replace(/\n/,' ');
+  document.getElementById('modalTag').textContent=w.tag;
+  document.getElementById('modalTitle').innerHTML=w.title.replace(/\n/g,'<br>');
+  document.getElementById('modalDesc').textContent=w.desc;
+  const img=document.getElementById('modalImg');
+  img.src=w.file;
+  img.className='modal-img'+(isLogo?' logo':'');
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(e){if(e.target===document.getElementById('modalOverlay'))closeModalBtn();}
+function closeModalBtn(){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModalBtn();});
+
+// ===== PASSWORD =====
+function checkPw(){
+  const val=document.getElementById('pwInput').value;
+  const err=document.getElementById('pwError');
+  if(val===PASSWORD){
+    const pw=document.getElementById('pwScreen');
+    pw.style.transition='opacity 0.4s';pw.style.opacity='0';
+    setTimeout(()=>{
+      pw.style.display='none';
+      document.getElementById('site').style.display='block';
+      renderTrack('flyerTrack',FLYERS,false);
+      initGame();
+      renderTrack('logoTrack',LOGOS,true);
+      renderTrack('goodsTrack',GOODS,false);
+      renderTrack('compTrack',COMP,false);
+      renderTrack('stylingTrack',STYLING,false);
+    },400);
+  }else{
+    err.textContent='// ACCESS DENIED — WRONG PASSWORD';
+    document.getElementById('pwInput').value='';document.getElementById('pwInput').focus();
+    setTimeout(()=>{err.textContent='';},2500);
+  }
+}
+
+
+// ===== SHOOTING GAME =====
+function initGame(){
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth * window.devicePixelRatio;
+  const H = 260 * window.devicePixelRatio;
+  canvas.width = W; canvas.height = H;
+  const S = window.devicePixelRatio;
+
+  // Colors
+  const BG = '#ffffff';
+  const FG = '#111111';
+  const RED = '#9b1313';
+  const GRAY = '#c8c8c8';
+
+  // Name text as pixel blocks
+  const NAME = 'FUKUDA\nSHINGO';
+  const FONT_SIZE = Math.floor(W / 14);
+  
+  // Stars / particles
+  let stars = Array.from({length:30}, ()=>({
+    x: Math.random()*W, y: Math.random()*H,
+    s: (Math.random()*2+1)*S, v: (Math.random()*0.3+0.1)*S
+  }));
+
+  // Bullets
+  let bullets = [];
+  // Enemies (small pixel squares drifting)
+  let enemies = [];
+  let explosions = [];
+  let frame = 0;
+
+  // Ship (player) - small triangle at bottom center
+  const ship = { x: W/2, y: H - 30*S, w: 10*S, h: 10*S, targetX: W/2 };
+
+  // Auto-fire
+  function spawnBullet(){
+    bullets.push({x: ship.x, y: ship.y - ship.h, w:2*S, h:8*S, vy:-6*S});
+  }
+
+  // Spawn enemies
+  function spawnEnemy(){
+    enemies.push({
+      x: Math.random()*(W-20*S)+10*S,
+      y: -10*S,
+      w: 6*S, h: 6*S,
+      vx: (Math.random()-0.5)*2*S,
+      vy: (Math.random()*1+0.5)*S,
+      hp:1
+    });
+  }
+
+  function drawPixelText(text, x, y, size, color){
+    ctx.fillStyle = color;
+    ctx.font = `bold ${size}px "Press Start 2P", monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lines = text.split('\n');
+    lines.forEach((line,i)=>{
+      ctx.fillText(line, x, y + (i - (lines.length-1)/2) * size * 1.4);
+    });
+  }
+
+  function explode(x,y){
+    for(let i=0;i<8;i++){
+      const angle = (i/8)*Math.PI*2;
+      explosions.push({
+        x,y,
+        vx: Math.cos(angle)*3*S,
+        vy: Math.sin(angle)*3*S,
+        life:20, maxLife:20,
+        s:3*S
+      });
+    }
+  }
+
+  function loop(){
+    frame++;
+    ctx.fillStyle = BG;
+    ctx.fillRect(0,0,W,H);
+
+    // Stars
+    stars.forEach(st=>{
+      st.y += st.v;
+      if(st.y > H) st.y = 0;
+      ctx.fillStyle = GRAY;
+      ctx.fillRect(st.x, st.y, st.s, st.s);
+    });
+
+    // Name text (big, centered top area)
+    ctx.globalAlpha = 0.08;
+    drawPixelText(NAME, W/2, H*0.38, FONT_SIZE, FG);
+    ctx.globalAlpha = 1;
+    drawPixelText(NAME, W/2, H*0.38, FONT_SIZE, FG);
+
+    // Spawn
+    if(frame % 40 === 0) spawnBullet();
+    if(frame % 80 === 0) spawnEnemy();
+
+    // Ship
+    ctx.fillStyle = RED;
+    ctx.beginPath();
+    ctx.moveTo(ship.x, ship.y - ship.h);
+    ctx.lineTo(ship.x - ship.w, ship.y + ship.h);
+    ctx.lineTo(ship.x + ship.w, ship.y + ship.h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Ship thruster
+    if(frame%4<2){
+      ctx.fillStyle = '#ffcc00';
+      ctx.fillRect(ship.x - 2*S, ship.y + ship.h, 4*S, 6*S);
+    }
+
+    // Bullets
+    bullets = bullets.filter(b=>{
+      b.y += b.vy;
+      ctx.fillStyle = RED;
+      ctx.fillRect(b.x - b.w/2, b.y, b.w, b.h);
+      return b.y > -b.h;
+    });
+
+    // Enemies
+    enemies = enemies.filter(e=>{
+      e.x += e.vx; e.y += e.vy;
+      if(e.x < 0 || e.x > W) e.vx *= -1;
+      // Draw pixel enemy (small cross shape)
+      ctx.fillStyle = FG;
+      ctx.fillRect(e.x - e.w/2, e.y - e.h/2, e.w, e.h);
+      ctx.fillStyle = GRAY;
+      ctx.fillRect(e.x - e.w/2 + 1*S, e.y - e.h/2 + 1*S, e.w - 2*S, e.h - 2*S);
+
+      // Bullet collision
+      let hit = false;
+      bullets = bullets.filter(b=>{
+        const bx = b.x, by = b.y;
+        if(bx > e.x - e.w/2 && bx < e.x + e.w/2 && by > e.y - e.h/2 && by < e.y + e.h/2){
+          explode(e.x, e.y); hit=true; return false;
+        }
+        return true;
+      });
+      return !hit && e.y < H + e.h;
+    });
+
+    // Explosions
+    explosions = explosions.filter(ex=>{
+      ex.x += ex.vx; ex.y += ex.vy; ex.life--;
+      const alpha = ex.life/ex.maxLife;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = RED;
+      ctx.fillRect(ex.x - ex.s/2, ex.y - ex.s/2, ex.s, ex.s);
+      ctx.globalAlpha = 1;
+      return ex.life > 0;
+    });
+
+    // Ship target
+    ship.x += (ship.targetX - ship.x) * 0.12;
+    if(ship.x < ship.w+10*S) ship.x = ship.w+10*S;
+    if(ship.x > W - ship.w-10*S) ship.x = W - ship.w-10*S;
+
+    requestAnimationFrame(loop);
+  }
+
+  // Mouse control
+  canvas.addEventListener('mousemove', e=>{
+    const rect = canvas.getBoundingClientRect();
+    ship.targetX = (e.clientX - rect.left) * (W / rect.width);
+  });
+
+  // Touch control
+  canvas.addEventListener('touchmove', e=>{
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    ship.targetX = (e.touches[0].clientX - rect.left) * (W / rect.width);
+  }, {passive:false});
+
+  // Click/tap to fire
+  canvas.addEventListener('click', ()=>{ spawnBullet(); spawnBullet(); });
+
+  loop();
+}
+
+const LP_WORKS = [
+  {
+    file:'lp-29.png',
+    tag:'LP Design',
+    title:'DUAL DORM IDOLS | LP デザイン',
+    desc:'Brave group × LIVE PLANET の新規プロジェクト「DUAL DORM IDOLS」オーディション LP を制作。リアル（アイドル）×バーチャル（VTuber）の二面性が一目で伝わる世界観と、応募導線の分かりやすさを両立しました。\n\nGoal\n・二面性（リアル / バーチャル）を FV で直感的に伝える\n・募集要項〜応募まで迷わない情報設計\n・ピクトグラム／ Q&A で不安要素を先回りして解消\n\nRole：LP デザイン／ロゴ制作（カラー展開・バナー含む）'
+  },
+  {
+    file:'lp-30.png',
+    tag:'LP Design',
+    title:'Star Music project | LP デザイン',
+    desc:'作曲家・早川博隆さん × LIVE PLANET による新規プロジェクト「Star Music project」オーディション LP を制作。指定ブルーで清涼感を統一し、クリエイター情報と募集導線を整理したオーディション LP。\n\nGoal\n・指定色（ブルー）を軸に、爽やかで明快なビジュアル設計\n・参加クリエイター / 関係者情報を"多人数でも崩れない"レイアウトで整理\n・募集要項・スケジュールを階層化し、応募まで迷わない導線に整備\n\nRole：LP デザイン／ロゴ制作（カラー展開・バナー含む）'
+  }
+];
+
+function openLpModal(i){
+  const w = LP_WORKS[i];
+  document.getElementById('modalHeadTitle').textContent = w.title;
+  document.getElementById('modalTag').textContent = w.tag;
+  document.getElementById('modalTitle').innerHTML = w.title;
+  document.getElementById('modalDesc').style.whiteSpace = 'pre-line';
+  document.getElementById('modalDesc').textContent = w.desc;
+  const img = document.getElementById('modalImg');
+  img.src = w.file;
+  img.className = 'modal-img';
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+// CONTACT
+(function(){var a=document.getElementById("contactLink");var u="suimusou24"+"@"+"yahoo.co.jp";a.href="mailto:"+u;a.textContent=u;})();
+
+// NAV
+function scrollToId(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+
+window.addEventListener('scroll',()=>{
+  const ids=['graphic','lp','goods','video','compositing','styling'];let cur='';
+  ids.forEach(id=>{const el=document.getElementById(id);if(el&&window.scrollY>=el.offsetTop-100)cur=id;});
+  document.querySelectorAll('.nav-links a').forEach(a=>{a.classList.toggle('active',a.getAttribute('onclick')&&a.getAttribute('onclick').includes(cur));});
+});
+</script>
+</body>
+</html>
