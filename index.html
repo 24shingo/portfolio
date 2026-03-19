@@ -308,7 +308,7 @@
     <div class="section-header">
       <span class="section-num">01</span>
       <h2 class="section-title-text">GRAPHIC</h2>
-      <span class="section-sub">// FLYER · LOGO</span><span class="section-tools">Ai · Ps · Midjourney</span><span class="section-count">18 works</span>
+      <span class="section-sub">// FLYER · LOGO</span><span class="section-tools">Ai · Ps · Midjourney</span><span class="section-count">25 works</span>
     </div>
 
     <!-- FLYER -->
@@ -322,8 +322,8 @@
       <span class="arr-label">// DRAG OR CLICK TO SCROLL</span>
     </div>
 
-    <!-- LOGO -->
-    <div class="sub-section-label" style="margin-top:52px">Logo</div>
+    <!-- LOGO / COVER ART -->
+    <div class="sub-section-label" style="margin-top:52px">Logo / Cover Art</div>
     <div class="hscroll-wrap">
       <div class="hscroll-track" id="logoTrack"></div>
     </div>
@@ -522,6 +522,16 @@ const LOGOS=[
   {file:'logo-16.jpg',tag:'Logo',title:'アキシブ project\n夢千乱舞 主催イベント用ロゴ',desc:'アキシブ project主催イベント「夢千乱舞」ロゴ。漢字・四字熟語的な力強さをベースに和風テイストで設計しました。筆文字や盛り書きの"荒さ"を取り入れて勢いを出しつつ、ただの和風に寄りすぎないようピンクと金を軸にトーンを整え、アイドルイベントとしての華やかさと可愛さを両立しています。'},
 ];
 
+const COVERS=[
+  {file:'cover-37.png',tag:'Cover Art',title:'Sweet Alley\n恋音スレイベル ジャケ写デザイン',desc:'Sweet Alley「恋音スレイベル」ジャケットデザイン。歌詞に登場するスレイベル（鈴）の"Ling-Gong"という音のイメージを起点に、夜空にきらめくイルミネーションを散りばめた世界観で制作しました。\n上部は光粒やボケ感で"降り注ぐイルミ"を表現しつつ、タイトルは中央に大きく配置して余白を確保し、配信サムネイルでも読み負けない可読性を担保。装飾は広げすぎず、主役となる文字に視線が集まる密度に調整しました。色数もネイビー〜ホワイトに絞り、冬の透明感と上品さが残るシンプルなジャケットに仕上げています。'},
+  {file:'cover-38.png',tag:'Cover Art',title:'Sweet Alley\n渚の恋砂紋 ジャケ写デザイン',desc:'Sweet Alley「渚の恋砂紋」ジャケットデザイン。幾何学とタイポグラフィを主役にしたいというオーダーを起点に、タイトル文字は斜体と太いストロークで勢いを付け、サムネイルでも一瞬で読める視認性を最優先に設計しました。\n「砂紋」や海辺のイメージは、斜線・矢印・光の流れとして背景に落とし込み、円形リングと幾何学モチーフでリズムを付与。配色は高彩度のシアン×ピンクに絞り、白フチと重なりで文字を背景から確実に分離し、画面全体を明快で印象的にまとめています。'},
+  {file:'cover-39.png',tag:'Cover Art',title:'DREAMING MONSTER\n乙女倶楽部 ジャケ写デザイン',desc:'DREAMING MONSTER「乙女倶楽部」ジャケットデザイン。平均年齢30歳以上の大人系ユニットという特性を踏まえ、レトロ〜昭和テイストを軸に制作しました。タイトルの「倶楽部」からネオンやスナック看板の空気感を連想し、斜体の太字タイポで"粋さ"と勢いを付与。背景はグラスモーフィズムと水滴の質感で、夜景がにじむような湿度感・艶感を表現しています。既存のグループロゴは使わず、あえてレトロ調のロゴ設計に寄せることで、シンプルながらも"大人っぽいかっこ良さの中にあるレトロな奇抜さ"を成立させました。'},
+  {file:'cover-40.png',tag:'Cover Art',title:'カリスマめんざいふっ！\nShine Up! ジャケ写デザイン',desc:'カリスマめんざいふっ！「Shine Up!」ジャケットデザイン。タイトル通りの明るさとポップさを前面に、清涼感のある"太陽"のイメージで制作しました。レンズフレアと放射状の光でまぶしさを演出しつつ、ドットパターンと透過のレイヤーで軽さとリズムを付与。斜体太字で勢いを出し、当時のグループの幼さ／POPさ（学生服ビジュアルの空気感）に合わせて、抜けの良い爽やかなトーンにまとめています。'},
+  {file:'cover-41.png',tag:'Cover Art',title:'サクヤコノハナ\ntonight ジャケ写デザイン',desc:'サクヤコノハナ「tonight」ジャケットデザイン。柔らかさのある筆文字を主役にしたいというオーダーを起点に、夜空に浮かぶ発光タイポで"今夜"のロマンティックさを表現しました。背景はタイトル通り星空をベースに、グループの赤のイメージを溶け込ませた青〜紫〜ピンクのグラデーションで、静けさの中に温度感のある夜景を構成。筆の流れを活かしてラインを伸ばし、ハートモチーフを文字に散らすことで、サクヤコノハナらしい可憐さと甘さが残るトーンにまとめています。'},
+  {file:'cover-42.png',tag:'Cover Art',title:'マイノリティアラート\nひとひらのヒカリ ジャケ写デザイン',desc:'マイノリティアラート「ひとひらのヒカリ」ジャケットデザイン。学園モチーフかつ、卒業式の合唱曲のような温度感を持つ楽曲のため、リングノートをベースに"静かなまっすぐさ"が伝わるミニマルな構成で制作しました。グループカラーは黄色ですが、本作では派手さよりも楽曲の清きさを優先し、黒×白のモノトーンで余白を活かした設計に。タイトルは細組みで凛とした印象にまとめ、手書きの軌跡や光のモチーフ（星・軌道）を最小限に添えることで、ノートに書き留めたような親密さと"ひとひらのヒカリ"の儚さを表現しています。'},
+  {file:'cover-43.png',tag:'Cover Art',title:'AVAM「LITTLE SEACRET」\nツアー楽曲 ジャケ写デザイン',desc:'AVAM「LITTLE SEACRET」ツアー楽曲 ジャケットデザイン。東京／大阪でライト・ダークと世界観が明確に分かれるツアーコンセプトを踏まえ、楽曲自体も二面性が伝わるトーンで設計しました。\nアー写ベースで制作したいというオーダーのもと、7人の個別アー写をタイル状に配置し、人数が多くても視線が散らないようバランスと余白を調整。背景は深海を想起させるグラデーションで奥行きを作り、人魚姫モチーフのニュアンスを重ねています。フレームには彩度を抑えたゴールド装飾を施し、ダーク側にも溶け込みながらゴージャスさを担保。複数の要素を載せても過密にならないよう、情報整理と世界観の統一を優先してまとめました。'},
+];
+
 const COMP=[
   {file:'comp-31.png',tag:'Compositing',title:'カリスマめんざいふっ！\nグループアー写 合成デザイン',desc:''},
   {file:'comp-32.png',tag:'Compositing',title:'カリスマめんざいふっ！\n個人アー写 合成デザイン',desc:''},
@@ -602,7 +612,7 @@ function checkPw(){
       document.getElementById('site').style.display='block';
       renderTrack('flyerTrack',FLYERS,false);
       initGame();
-      renderTrack('logoTrack',LOGOS,true);
+      renderTrack('logoTrack',[...LOGOS,...COVERS],true);
       renderTrack('goodsTrack',GOODS,false);
       renderTrack('compTrack',COMP,false);
       renderTrack('stylingTrack',STYLING,false);
